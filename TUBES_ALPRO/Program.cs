@@ -498,6 +498,83 @@ class Program
 
     static void Modul_Menu_6()
     {
+        Console.WriteLine("==========================================");
+        Console.WriteLine(" FILTER PESANAN BERDASARKAN BERAT CUCIAN ");
+        Console.WriteLine("==========================================");
+
+    // MEMERIKSA APAKAH ADA PESANAN
+    if (jumlahPesanan == 0)
+    {
+        Console.WriteLine("Belum ada pesanan yang dapat difilter.");
+        return;
+    }
+
+    // DEKLARASI VARIABEL
+    double beratMin, beratMax;
+    bool inputValid = false;
+
+    // INPUT BATAS BERAT MINIMUM DAN MAKSIMUM
+    do
+    {
+        Console.Write("Masukkan berat minimum (kg): ");
+        string inputMin = Console.ReadLine()!.Replace(',', '.');
+
+        Console.Write("Masukkan berat maksimum (kg): ");
+        string inputMax = Console.ReadLine()!.Replace(',', '.');
+
+        bool minValid = double.TryParse(inputMin,
+            System.Globalization.NumberStyles.Any,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out beratMin);
+
+        bool maxValid = double.TryParse(inputMax,
+            System.Globalization.NumberStyles.Any,
+            System.Globalization.CultureInfo.InvariantCulture,
+            out beratMax);
+
+        if (minValid && maxValid &&
+            beratMin >= 0 && beratMax >= beratMin)
+        {
+            inputValid = true;
+        }
+        else
+        {
+            Console.WriteLine("Error: Masukkan berat yang valid!");
+            Console.WriteLine("Berat maksimum harus lebih besar atau sama dengan minimum.\n");
+        }
+
+    } while (!inputValid);
+
+    // PROSES FILTER PESANAN
+    bool ditemukan = false;
+
+    Console.WriteLine("\nHasil Filter Pesanan:");
+    Console.WriteLine("------------------------------------------");
+
+    for (int i = 0; i < jumlahPesanan; i++)
+    {
+        if (beratCucian[i] >= beratMin &&
+            beratCucian[i] <= beratMax)
+        {
+            Console.WriteLine("ID Pesanan : " + idPesanan[i]);
+            Console.WriteLine("Pelanggan  : " + namaPelanggan[i]);
+            Console.WriteLine("Berat      : " + beratCucian[i] + " kg");
+            Console.WriteLine("Layanan    : " + jenisLayanan[i]);
+            Console.WriteLine("Total Biaya: Rp " + totalBiaya[i]);
+            Console.WriteLine("Status     : " + statusPesanan[i]);
+            Console.WriteLine("------------------------------------------");
+
+            ditemukan = true;
+        }
+    }
+
+    // MEMERIKSA HASIL FILTER
+    if (!ditemukan)
+    {
+        Console.WriteLine("Tidak ada pesanan dalam rentang berat tersebut.");
+    }
+}
+
         Console.WriteLine("--- Menjalankan Modul Menu 6 (Filter Pesanan Berdasarkan Berat Cucian) ---");
         Console.WriteLine("Menyaring pesanan berdasarkan berat cucian...");
     }
