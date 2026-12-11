@@ -574,8 +574,3 @@ class Program
         Console.WriteLine("Tidak ada pesanan dalam rentang berat tersebut.");
     }
 }
-
-        Console.WriteLine("--- Menjalankan Modul Menu 6 (Filter Pesanan Berdasarkan Berat Cucian) ---");
-        Console.WriteLine("Menyaring pesanan berdasarkan berat cucian...");
-    }
-}
