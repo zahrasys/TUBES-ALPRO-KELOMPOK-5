@@ -365,8 +365,135 @@ class Program
 
     static void Modul_Menu_5()
     {
-        Console.WriteLine("--- Menjalankan Modul Menu 5 (Cari Pesanan) ---");
-        Console.WriteLine("Mencari data pesanan pelanggan...");
+        Console.WriteLine("--- CARI PESANAN ---");
+
+    // DEKLARASI VARIABEL
+    int pilihanCari;
+    int jumlahDitemukan;
+    string kataKunci;
+    bool ditemukan;
+
+    // INISIALISASI VARIABEL
+    pilihanCari = 0;
+    jumlahDitemukan = 0;
+    kataKunci = "";
+
+    // MEMERIKSA JUMLAH PESANAN
+    if (jumlahPesanan == 0)
+    {
+        Console.WriteLine("[INFO] Belum ada data pesanan.");
+        Console.WriteLine("Tekan Enter untuk kembali ke menu utama...");
+        Console.ReadLine();
+        return;
+    }
+
+    // INPUT PILIHAN PENCARIAN
+    while (pilihanCari != 1 && pilihanCari != 2)
+    {
+        try
+        {
+            Console.Write("Cari berdasarkan [1] ID Pesanan  [2] Nama Pelanggan: ");
+            pilihanCari = int.Parse(Console.ReadLine()!);
+
+            if (pilihanCari != 1 && pilihanCari != 2)
+            {
+                Console.WriteLine("Error: Pilihan hanya 1 atau 2!");
+            }
+        }
+        catch (FormatException)
+        {
+            Console.WriteLine("Error: Input harus berupa angka!");
+        }
+    }
+
+    // INPUT KATA KUNCI
+    Console.Write("Masukkan kata kunci : ");
+    kataKunci = Console.ReadLine()!;
+
+    while (kataKunci == "")
+    {
+        Console.WriteLine("Error: Kata kunci tidak boleh kosong!");
+        Console.Write("Masukkan kata kunci : ");
+        kataKunci = Console.ReadLine()!;
+    }
+
+    // MENCARI DATA PESANAN
+    for (int i = 0; i < jumlahPesanan; i++)
+    {
+        ditemukan = false;
+
+        if (pilihanCari == 1)
+        {
+            if (idPesanan[i].ToLower().Contains(kataKunci.ToLower()))
+            {
+                ditemukan = true;
+            }
+        }
+        else if (pilihanCari == 2)
+        {
+            if (namaPelanggan[i].ToLower().Contains(kataKunci.ToLower()))
+            {
+                ditemukan = true;
+            }
+        }
+
+        if (ditemukan)
+        {
+            jumlahDitemukan++;
+        }
+    }
+
+    // MENAMPILKAN HASIL PENCARIAN
+    if (jumlahDitemukan > 0)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Hasil pencarian (" + jumlahDitemukan + " data ditemukan):");
+
+        Console.WriteLine("+---------+---------------+---------------+--------+----------+");
+        Console.WriteLine("| ID      | Nama Pelanggan| Layanan       | Jumlah | Status   |");
+        Console.WriteLine("+---------+---------------+---------------+--------+----------+");
+
+        for (int i = 0; i < jumlahPesanan; i++)
+        {
+            ditemukan = false;
+
+            if (pilihanCari == 1)
+            {
+                if (idPesanan[i].ToLower().Contains(kataKunci.ToLower()))
+                {
+                    ditemukan = true;
+                }
+            }
+            else if (pilihanCari == 2)
+            {
+                if (namaPelanggan[i].ToLower().Contains(kataKunci.ToLower()))
+                {
+                    ditemukan = true;
+                }
+            }
+
+            if (ditemukan)
+            {
+                Console.WriteLine("| " + idPesanan[i].PadRight(7) +
+                    " | " + namaPelanggan[i].PadRight(13) +
+                    " | " + jenisLayanan[i].PadRight(13) +
+                    " | " + (beratCucian[i].ToString("0.##") + " kg").PadRight(6) +
+                    " | " + statusPesanan[i].PadRight(8) + " |");
+            }
+        }
+
+        Console.WriteLine("+---------+---------------+---------------+--------+----------+");
+    }
+    else
+    {
+        Console.WriteLine();
+        Console.WriteLine("[INFO] Pesanan dengan kata kunci \"" +
+                          kataKunci + "\" tidak ditemukan.");
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("Tekan Enter untuk kembali ke menu utama...");
+    Console.ReadLine();
     }
 
     static void Modul_Menu_6()
