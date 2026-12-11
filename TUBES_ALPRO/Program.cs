@@ -12,6 +12,17 @@
 class Program
 {
     static int noAntrean = 0;
+    
+    const int MAX_PESANAN = 100;
+    static int jumlahPesanan = 0;
+
+    static string[] idPesanan = new string[MAX_PESANAN];
+    static string[] namaPelanggan = new string[MAX_PESANAN];
+    static string[] nomorHP = new string[MAX_PESANAN];
+    static string[] jenisLayanan = new string[MAX_PESANAN];
+    static double[] beratCucian = new double[MAX_PESANAN];
+    static int[] totalBiaya = new int[MAX_PESANAN];
+    static string[] statusPesanan = new string[MAX_PESANAN];
     static void Main(string[] args)
     {
         int pilihan = 0;
@@ -93,15 +104,145 @@ class Program
     static void Modul_Menu_1()
     {
         Console.WriteLine("--- Menjalankan Modul Menu 1 (Buat Pesanan) ---");
-        noAntrean++; 
-        Console.WriteLine($"Pesanan baru berhasil dicatat!");
-        Console.WriteLine($"Nomor Antrean: A-{noAntrean:D3}");
+
+        if (jumlahPesanan >= MAX_PESANAN)
+        {
+            Console.WriteLine("Error: Kapasitas antrean pesanan sudah penuh!");
+            return;
+        }
+
+        noAntrean++;
+        string idBaru = $"A-{noAntrean:D3}";
+
+        // Input nama pelanggan
+        string nama;
+        do
+        {
+            Console.Write("Masukkan Nama Pelanggan : ");
+            nama = Console.ReadLine()!.Trim();
+            if (string.IsNullOrEmpty(nama))
+            {
+                Console.WriteLine("Error: Nama pelanggan tidak boleh kosong!");
+            }
+        } while (string.IsNullOrEmpty(nama));
+
+        // Input nomor HP
+        string hp;
+        do
+        {
+            Console.Write("Masukkan Nomor HP       : ");
+            hp = Console.ReadLine()!.Trim();
+            if (string.IsNullOrEmpty(hp))
+            {
+                Console.WriteLine("Error: Nomor HP tidak boleh kosong!");
+            }
+        } while (string.IsNullOrEmpty(hp));
+
+        // Pilih jenis layanan
+        string layanan = "";
+        int tarifPerKg = 0;
+        bool layananValid = false;
+
+        do
+        {
+            Console.WriteLine("\nPilih Jenis Layanan:");
+            Console.WriteLine("1. Cuci Kering (Rp 6.000/kg)");
+            Console.WriteLine("2. Cuci Setrika (Rp 8.000/kg)");
+            Console.WriteLine("3. Setrika Saja (Rp 5.000/kg)");
+            Console.Write("Pilihan layanan (1-3)   : ");
+
+            if (int.TryParse(Console.ReadLine(), out int pilihLayanan))
+            {
+                switch (pilihLayanan)
+                {
+                    case 1:
+                        layanan = "Cuci Kering";
+                        tarifPerKg = 6000;
+                        layananValid = true;
+                        break;
+                    case 2:
+                        layanan = "Cuci Setrika";
+                        tarifPerKg = 8000;
+                        layananValid = true;
+                        break;
+                    case 3:
+                        layanan = "Setrika Saja";
+                        tarifPerKg = 5000;
+                        layananValid = true;
+                        break;
+                    default:
+                        Console.WriteLine("Error: Pilihan layanan harus 1 sampai 3!");
+                        break;
+                }
+            }
+            else
+            {
+                Console.WriteLine("Error: Input harus berupa angka!");
+            }
+        } while (!layananValid);
+
+        // Input berat cucian
+        double berat = 0;
+        bool beratValid = false;
+
+        do
+        {
+            Console.Write("Masukkan Berat Cucian (kg): ");
+            string inputBerat = Console.ReadLine()!.Replace(',', '.');
+
+            if (double.TryParse(inputBerat, System.Globalization.NumberStyles.Any,
+                System.Globalization.CultureInfo.InvariantCulture, out berat) && berat > 0)
+            {
+                beratValid = true;
+            }
+            else
+            {
+                Console.WriteLine("Error: Berat cucian harus berupa angka lebih dari 0!");
+            }
+        } while (!beratValid);
+
+        // Hitung total biaya
+        int total = (int)Math.Round(berat * tarifPerKg);
+        string statusDefault = "Menunggu";
+
+        // Simpan ke array pada indeks jumlahPesanan
+        idPesanan[jumlahPesanan] = idBaru;
+        namaPelanggan[jumlahPesanan] = nama;
+        nomorHP[jumlahPesanan] = hp;
+        jenisLayanan[jumlahPesanan] = layanan;
+        beratCucian[jumlahPesanan] = berat;
+        totalBiaya[jumlahPesanan] = total;
+        statusPesanan[jumlahPesanan] = statusDefault;
+
+        jumlahPesanan++;
+
+        Console.WriteLine("\nPesanan baru berhasil dicatat!");
+        Console.WriteLine($"ID / Nomor Antrean : {idBaru}");
+        Console.WriteLine($"Pelanggan          : {nama}");
+        Console.WriteLine($"Nomor HP           : {hp}");
+        Console.WriteLine($"Layanan            : {layanan}");
+        Console.WriteLine($"Berat Cucian       : {berat} kg");
+        Console.WriteLine($"Total Biaya        : Rp {total:N0}");
+        Console.WriteLine($"Status             : {statusDefault}");
     }
     
     static void Modul_Menu_2()
     {
         Console.WriteLine("--- Menjalankan Modul Menu 2 (Lihat Daftar Antrean) ---");
-        Console.WriteLine($"Saat ini terdapat {noAntrean} antrean pesanan.");
+        Console.WriteLine($"Saat ini terdapat {jumlahPesanan} antrean pesanan aktif (Total nomor antrean tercetak: {noAntrean}).\n");
+
+        if (jumlahPesanan == 0)
+        {
+            Console.WriteLine("Belum ada data pesanan yang tersimpan.");
+            return;
+        }
+
+        for (int i = 0; i < jumlahPesanan; i++)
+        {
+            Console.WriteLine($"[{i + 1}] ID: {idPesanan[i]} | Nama: {namaPelanggan[i]} | HP: {nomorHP[i]}");
+            Console.WriteLine($"    Layanan: {jenisLayanan[i]} | Berat: {beratCucian[i]} kg | Total: Rp {totalBiaya[i]:N0} | Status: {statusPesanan[i]}");
+            Console.WriteLine("-------------------------------------------------------------");
+        }
     }
 
     static void Modul_Menu_3()
