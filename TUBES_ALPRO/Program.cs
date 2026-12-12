@@ -249,6 +249,232 @@ class Program
     {
         Console.WriteLine("--- Menjalankan Modul Menu 3 (Update Data Pesanan) ---");
         Console.WriteLine("Memproses pembaruan data pesanan...");
+
+        // 1. Cek ketersediaan data
+        if (jumlahPesanan == 0)
+        {
+            Console.WriteLine("[INFO] Belum ada data pesanan yang dapat diperbarui.");
+            return;
+        }
+
+        // 2. Input ID Pesanan yang akan di-update
+        string idDicari;
+        do
+        {
+            Console.Write("Masukkan ID Pesanan yang ingin diupdate (contoh: A-001): ");
+            idDicari = Console.ReadLine()!.Trim();
+            if (string.IsNullOrEmpty(idDicari))
+            {
+                Console.WriteLine("Error: ID pesanan tidak boleh kosong!");
+            }
+        } while (string.IsNullOrEmpty(idDicari));
+
+        // 3. Pencarian indeks pada array
+        int posisi = -1;
+        for (int i = 0; i < jumlahPesanan; i++)
+        {
+            if (idPesanan[i].Equals(idDicari, StringComparison.OrdinalIgnoreCase))
+            {
+                posisi = i;
+                break;
+            }
+        }
+
+        if (posisi == -1)
+        {
+            Console.WriteLine($"[ERROR] Pesanan dengan ID \"{idDicari}\" tidak ditemukan!");
+            return;
+        }
+
+        // 4. Sub-menu pembaruan data pada indeks ditemukan
+        bool selesaiUpdate = false;
+        while (!selesaiUpdate)
+        {
+            Console.WriteLine("\n=========================================");
+            Console.WriteLine($"DATA PESANAN SAAT INI ({idPesanan[posisi]})");
+            Console.WriteLine("=========================================");
+            Console.WriteLine($"1. Nama Pelanggan : {namaPelanggan[posisi]}");
+            Console.WriteLine($"2. Nomor HP       : {nomorHP[posisi]}");
+            Console.WriteLine($"3. Jenis Layanan  : {jenisLayanan[posisi]}");
+            Console.WriteLine($"4. Berat Cucian   : {beratCucian[posisi]} kg");
+            Console.WriteLine($"5. Status Pesanan : {statusPesanan[posisi]}");
+            Console.WriteLine($"   Total Biaya    : Rp {totalBiaya[posisi]:N0} (Otomatis dihitung ulang)");
+            Console.WriteLine("0. Selesai Update & Kembali");
+            Console.WriteLine("-----------------------------------------");
+            Console.Write("Pilih bagian yang ingin diubah (0-5): ");
+
+            if (!int.TryParse(Console.ReadLine(), out int pilihEdit))
+            {
+                Console.WriteLine("Error: Input harus berupa angka!");
+                continue;
+            }
+
+            switch (pilihEdit)
+            {
+                case 1:
+                    string namaBaru;
+                    do
+                    {
+                        Console.Write("Masukkan Nama Pelanggan baru: ");
+                        namaBaru = Console.ReadLine()!.Trim();
+                        if (string.IsNullOrEmpty(namaBaru))
+                        {
+                            Console.WriteLine("Error: Nama tidak boleh kosong!");
+                        }
+                    } while (string.IsNullOrEmpty(namaBaru));
+
+                    namaPelanggan[posisi] = namaBaru;
+                    Console.WriteLine("[SUKSES] Nama pelanggan berhasil diperbarui.");
+                    break;
+
+                case 2:
+                    string hpBaru;
+                    do
+                    {
+                        Console.Write("Masukkan Nomor HP baru: ");
+                        hpBaru = Console.ReadLine()!.Trim();
+                        if (string.IsNullOrEmpty(hpBaru))
+                        {
+                            Console.WriteLine("Error: Nomor HP tidak boleh kosong!");
+                        }
+                    } while (string.IsNullOrEmpty(hpBaru));
+
+                    nomorHP[posisi] = hpBaru;
+                    Console.WriteLine("[SUKSES] Nomor HP berhasil diperbarui.");
+                    break;
+
+                case 3:
+                    bool layananValid = false;
+                    int tarifBaru = 0;
+                    do
+                    {
+                        Console.WriteLine("\nPilih Jenis Layanan Baru:");
+                        Console.WriteLine("1. Cuci Kering (Rp 6.000/kg)");
+                        Console.WriteLine("2. Cuci Setrika (Rp 8.000/kg)");
+                        Console.WriteLine("3. Setrika Saja (Rp 5.000/kg)");
+                        Console.Write("Pilihan layanan (1-3): ");
+
+                        if (int.TryParse(Console.ReadLine(), out int pilihLayanan))
+                        {
+                            switch (pilihLayanan)
+                            {
+                                case 1:
+                                    jenisLayanan[posisi] = "Cuci Kering";
+                                    tarifBaru = 6000;
+                                    layananValid = true;
+                                    break;
+                                case 2:
+                                    jenisLayanan[posisi] = "Cuci Setrika";
+                                    tarifBaru = 8000;
+                                    layananValid = true;
+                                    break;
+                                case 3:
+                                    jenisLayanan[posisi] = "Setrika Saja";
+                                    tarifBaru = 5000;
+                                    layananValid = true;
+                                    break;
+                                default:
+                                    Console.WriteLine("Error: Pilihan layanan harus 1 sampai 3!");
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Error: Input harus berupa angka!");
+                        }
+                    } while (!layananValid);
+
+                    // Hitung ulang totalBiaya berdasarkan layanan baru & berat yang tersimpan
+                    totalBiaya[posisi] = (int)Math.Round(beratCucian[posisi] * tarifBaru);
+                    Console.WriteLine("[SUKSES] Jenis layanan dan total biaya berhasil diperbarui.");
+                    break;
+
+                case 4:
+                    double beratBaru = 0;
+                    bool beratValid = false;
+                    do
+                    {
+                        Console.Write("Masukkan Berat Cucian baru (kg): ");
+                        string inputBerat = Console.ReadLine()!.Replace(',', '.');
+
+                        if (double.TryParse(inputBerat, System.Globalization.NumberStyles.Any,
+                            System.Globalization.CultureInfo.InvariantCulture, out beratBaru) && beratBaru > 0)
+                        {
+                            beratValid = true;
+                        }
+                        else
+                        {
+                            Console.WriteLine("Error: Berat cucian harus berupa angka lebih dari 0!");
+                        }
+                    } while (!beratValid);
+
+                    beratCucian[posisi] = beratBaru;
+
+                    // Ambil tarif sesuai jenisLayanan yang sedang aktif pada indeks tersebut
+                    int tarifAktif = 0;
+                    if (jenisLayanan[posisi] == "Cuci Kering") tarifAktif = 6000;
+                    else if (jenisLayanan[posisi] == "Cuci Setrika") tarifAktif = 8000;
+                    else if (jenisLayanan[posisi] == "Setrika Saja") tarifAktif = 5000;
+
+                    totalBiaya[posisi] = (int)Math.Round(beratCucian[posisi] * tarifAktif);
+                    Console.WriteLine("[SUKSES] Berat cucian dan total biaya berhasil diperbarui.");
+                    break;
+
+                case 5:
+                    bool statusValid = false;
+                    do
+                    {
+                        Console.WriteLine("\nPilih Status Pesanan Baru:");
+                        Console.WriteLine("1. Menunggu");
+                        Console.WriteLine("2. Diproses");
+                        Console.WriteLine("3. Selesai");
+                        Console.WriteLine("4. Diambil");
+                        Console.Write("Pilihan status (1-4): ");
+
+                        if (int.TryParse(Console.ReadLine(), out int pilihStatus))
+                        {
+                            switch (pilihStatus)
+                            {
+                                case 1:
+                                    statusPesanan[posisi] = "Menunggu";
+                                    statusValid = true;
+                                    break;
+                                case 2:
+                                    statusPesanan[posisi] = "Diproses";
+                                    statusValid = true;
+                                    break;
+                                case 3:
+                                    statusPesanan[posisi] = "Selesai";
+                                    statusValid = true;
+                                    break;
+                                case 4:
+                                    statusPesanan[posisi] = "Diambil";
+                                    statusValid = true;
+                                    break;
+                                default:
+                                    Console.WriteLine("Error: Pilihan status harus 1 sampai 4!");
+                                    break;
+                            }
+                        }
+                        else
+                        {
+                            Console.WriteLine("Error: Input harus berupa angka!");
+                        }
+                    } while (!statusValid);
+
+                    Console.WriteLine("[SUKSES] Status pesanan berhasil diperbarui.");
+                    break;
+
+                case 0:
+                    selesaiUpdate = true;
+                    Console.WriteLine($"Pembaruan untuk pesanan {idPesanan[posisi]} selesai disimpan.");
+                    break;
+
+                default:
+                    Console.WriteLine("Error: Pilihan tidak valid! Masukkan angka 0 sampai 5.");
+                    break;
+            }
+        }
     }
 
     static void Modul_Menu_4()
