@@ -482,6 +482,8 @@ class Program
         Console.WriteLine("--- Menjalankan Modul Menu 4 (Hapus Pesanan) ---");
         Console.WriteLine("Memproses pembaruan data pesanan...");
 
+        
+
     // DEKLARASI VARIABEL
     string idDicari;
     string konfirmasi;
@@ -586,7 +588,7 @@ class Program
             Console.WriteLine("\n[INFO] Penghapusan dibatalkan.");
         }
     }
-}
+
     }
 
     static void Modul_Menu_5()
@@ -798,5 +800,6 @@ class Program
     if (!ditemukan)
     {
         Console.WriteLine("Tidak ada pesanan dalam rentang berat tersebut.");
+    }
     }
 }
