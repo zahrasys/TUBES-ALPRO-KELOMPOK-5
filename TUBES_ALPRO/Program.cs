@@ -5,7 +5,7 @@
 // # Anggota kelompok:
 // 1. Dzikrial Nuruzzahra (110012600147)
 // 2. Hardelya Ika Putri (110012600092)
-// 3. annisa kesya aprilianti ()
+// 3. annisa kesya aprilianti (110012600232)
 // 4. rebecha oktaviani (110012600347)
 // 5. Siti Milatul Husnia (110012630029)
 
