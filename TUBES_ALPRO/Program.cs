@@ -9,7 +9,7 @@ namespace SistemManajemenLaundry
         const double HARGA_PER_KG = 7000; // Tarif tunggal per kilogram
 
         // Parallel Arrays untuk menyimpan data transaksi laundry (tanpa jenis layanan)
-        static string[] kodeOrder = new string[MAX_DATA];
+        static string[] nomorAntrian = new string[MAX_DATA];
         static string[] namaPelanggan = new string[MAX_DATA];
         static double[] beratCucian = new double[MAX_DATA];
         static double[] totalHarga = new double[MAX_DATA];
@@ -20,6 +20,7 @@ namespace SistemManajemenLaundry
 
         static void Main(string[] args)
         {
+            // Mengisi 2 data awal (dummy) agar fitur tampil, cari, dan filter bisa langsung diuji
 
             bool isRunning = true;
 
@@ -27,12 +28,12 @@ namespace SistemManajemenLaundry
             {
                 Console.Clear();
                 TampilkanHeader("SISTEM MANAJEMEN LAUNDRY SEDERHANA");
-                Console.WriteLine("1. Tambah Transaksi Baru (Create)");
-                Console.WriteLine("2. Tampilkan Semua Transaksi (Read)");
-                Console.WriteLine("3. Update Status Cucian (Update)");
-                Console.WriteLine("4. Hapus Data Transaksi (Delete)");
-                Console.WriteLine("5. Cari Transaksi berdasarkan Kode/Nama (Searching)");
-                Console.WriteLine("6. Filter Transaksi berdasarkan Status (Filtering)");
+                Console.WriteLine("1. Tambah Transaksi Baru");
+                Console.WriteLine("2. Tampilkan Semua Transaksi");
+                Console.WriteLine("3. Update Status Cucian");
+                Console.WriteLine("4. Hapus Data Transaksi");
+                Console.WriteLine("5. Cari Transaksi berdasarkan nomor antrian/Nama");
+                Console.WriteLine("6. Filter Transaksi berdasarkan Status");
                 Console.WriteLine("0. Keluar Program");
                 Console.WriteLine("==========================================");
 
@@ -87,10 +88,10 @@ namespace SistemManajemenLaundry
             }
 
             // Input Kode Order & Validasi Duplikat
-            string kode = InputTeksWajib("Masukkan Kode Order (cth: LND-03): ").ToUpper();
-            if (CariIndeksByKode(kode) != -1)
+            string nomor = InputTeksWajib("Masukkan nomor antrian: ").ToUpper();
+            if (CariIndeksByKode(nomor) != -1)
             {
-                Console.WriteLine("[Error] Kode Order sudah terdaftar! Gunakan kode lain.");
+                Console.WriteLine("[Error] nomor antrian sudah terdaftar! Gunakan nomor lain.");
                 JedaLayar();
                 return;
             }
@@ -100,6 +101,7 @@ namespace SistemManajemenLaundry
             // Input Berat dengan validasi angka positif
             double berat = InputAngkaDesimal($"Masukkan Berat Cucian (kg) [Rp {HARGA_PER_KG:N0}/kg]: ");
             while (berat <= 0)
+            
             {
                 Console.WriteLine("[Error] Berat cucian harus lebih dari 0 kg!");
                 berat = InputAngkaDesimal($"Masukkan Berat Cucian (kg) [Rp {HARGA_PER_KG:N0}/kg]: ");
@@ -109,7 +111,7 @@ namespace SistemManajemenLaundry
             double harga = HitungTotalHarga(berat);
 
             // Simpan ke dalam Parallel Arrays pada indeks 'jumlahData'
-            kodeOrder[jumlahData] = kode;
+            nomorAntrian[jumlahData] = nomor;
             namaPelanggan[jumlahData] = nama;
             beratCucian[jumlahData] = berat;
             totalHarga[jumlahData] = harga;
@@ -162,13 +164,13 @@ namespace SistemManajemenLaundry
                 return;
             }
 
-            string kode = InputTeksWajib("Masukkan Kode Order yang akan diupdate: ").ToUpper();
-            int indeks = CariIndeksByKode(kode);
+            string nomor = InputTeksWajib("Masukkan nomor antrian yang akan diupdate: ").ToUpper();
+            int indeks = CariIndeksByKode(nomor);
 
             // Alternative flow jika data tidak ditemukan
             if (indeks == -1)
             {
-                Console.WriteLine($"[Info] Transaksi dengan kode '{kode}' tidak ditemukan.");
+                Console.WriteLine($"[Info] Transaksi dengan nomor '{nomor}' tidak ditemukan.");
                 JedaLayar();
                 return;
             }
@@ -217,17 +219,17 @@ namespace SistemManajemenLaundry
                 return;
             }
 
-            string kode = InputTeksWajib("Masukkan Kode Order yang akan dihapus: ").ToUpper();
-            int indeks = CariIndeksByKode(kode);
+            string nomor = InputTeksWajib("Masukkan nomor antrian yang akan dihapus: ").ToUpper();
+            int indeks = CariIndeksByKode(nomor);
 
             if (indeks == -1)
             {
-                Console.WriteLine($"[Info] Transaksi dengan kode '{kode}' tidak ditemukan.");
+                Console.WriteLine($"[Info] Transaksi dengan nomor '{nomor}' tidak ditemukan.");
                 JedaLayar();
                 return;
             }
 
-            Console.WriteLine($"\nYakin ingin menghapus transaksi milik '{namaPelanggan[indeks]}' (Kode: {kode})?");
+            Console.WriteLine($"\nYakin ingin menghapus transaksi milik '{namaPelanggan[indeks]}' (nomor: {nomor})?");
             string konfirmasi = InputTeksWajib("Ketik 'Y' untuk ya, atau huruf lain untuk batal: ").ToUpper();
 
             if (konfirmasi == "Y")
@@ -235,7 +237,7 @@ namespace SistemManajemenLaundry
                 // Algoritma pergeseran elemen array ke kiri untuk menutupi data yang dihapus
                 for (int i = indeks; i < jumlahData - 1; i++)
                 {
-                    kodeOrder[i] = kodeOrder[i + 1];
+                 nomorAntrian[i] = nomorAntrian[i + 1];
                     namaPelanggan[i] = namaPelanggan[i + 1];
                     beratCucian[i] = beratCucian[i + 1];
                     totalHarga[i] = totalHarga[i + 1];
@@ -244,7 +246,7 @@ namespace SistemManajemenLaundry
 
                 // Mengosongkan elemen terakhir dan mengurangi jumlahData
                 jumlahData--;
-                kodeOrder[jumlahData] = null;
+             nomorAntrian[jumlahData] = null;
                 namaPelanggan[jumlahData] = null;
                 beratCucian[jumlahData] = 0;
                 totalHarga[jumlahData] = 0;
@@ -275,7 +277,7 @@ namespace SistemManajemenLaundry
                 return;
             }
 
-            string keyword = InputTeksWajib("Masukkan Kode Order atau Nama Pelanggan: ").ToLower();
+            string keyword = InputTeksWajib("Masukkan nomor antrian atau Nama Pelanggan: ").ToLower();
             bool ditemukan = false;
 
             Console.WriteLine("\nHasil Pencarian:");
@@ -284,7 +286,7 @@ namespace SistemManajemenLaundry
             // Linear Search memeriksa setiap elemen array
             for (int i = 0; i < jumlahData; i++)
             {
-                if (kodeOrder[i].ToLower().Contains(keyword) || namaPelanggan[i].ToLower().Contains(keyword))
+                if  (nomorAntrian[i].ToLower().Contains(keyword) || namaPelanggan[i].ToLower().Contains(keyword))
                 {
                     CetakBarisTabel(i);
                     ditemukan = true;
@@ -368,11 +370,11 @@ namespace SistemManajemenLaundry
         }
 
         // Fungsi mencari posisi indeks array berdasarkan Kode Order (-1 jika tidak ada)
-        static int CariIndeksByKode(string kode)
+        static int CariIndeksByKode(string nomor)
         {
             for (int i = 0; i < jumlahData; i++)
             {
-                if (kodeOrder[i] == kode)
+                if  (nomorAntrian[i] == nomor)
                 {
                     return i;
                 }
@@ -442,7 +444,7 @@ namespace SistemManajemenLaundry
             }
         }
 
-        // Fungsi tampilan antarmuka tabel agar kode lebih rapi
+        // Fungsi tampilan antarmuka tabel agar nomor lebih rapi
         static void TampilkanHeader(string judul)
         {
             Console.WriteLine("==========================================");
@@ -459,7 +461,7 @@ namespace SistemManajemenLaundry
 
         static void CetakBarisTabel(int i)
         {
-            Console.WriteLine($"| {kodeOrder[i],-7} | {namaPelanggan[i],-20} | {beratCucian[i],4:0.0} kg | Rp {totalHarga[i],10:N0} | {statusCucian[i],-7} |");
+            Console.WriteLine($"|  {nomorAntrian[i],-7} | {namaPelanggan[i],-20} | {beratCucian[i],4:0.0} kg | Rp {totalHarga[i],10:N0} | {statusCucian[i],-7} |");
         }
 
         static void JedaLayar()
