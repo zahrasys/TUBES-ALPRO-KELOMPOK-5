@@ -22,7 +22,6 @@ namespace SistemManajemenLaundry
 
         static void Main(string[] args)
         {
-            // Mengisi 2 data awal (dummy) agar fitur tampil, cari, dan filter bisa langsung diuji
 
             bool isRunning = true;
 
