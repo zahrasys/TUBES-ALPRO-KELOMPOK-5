@@ -92,7 +92,37 @@ namespace SistemManajemenLaundry
             counterAntrian_0505++;
             string nomor = $"A-{counterAntrian_0505:D3}";
             string nama = InputTeksWajib("Masukkan Nama Pelanggan: ");
+            // ===== [TAMBAHAN] Validasi Nama =====
+            bool namaValid = false;
+            while (!namaValid)
+            {
+                try
+                {
+                    CekNama(nama);
+                    namaValid = true;
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine("[Error Input] " + ex.Message + "\n");
+                    nama = InputTeksWajib("Masukkan Nama Pelanggan: ");
+                }
+            }
             string hp = InputTeksWajib("Masukkan Nomor HP: ");
+            // ===== [TAMBAHAN] Validasi Nomor HP =====
+            bool hpValid = false;
+            while (!hpValid)
+            {
+                try
+                {
+                    CekNomorHP(hp);
+                    hpValid = true;
+                }
+                catch (FormatException ex)
+                {
+                    Console.WriteLine("[Error Input] " + ex.Message + "\n");
+                    hp = InputTeksWajib("Masukkan Nomor HP: ");
+                }
+            }
 
             // Input Berat dengan validasi angka positif
             double berat = InputAngkaDesimal($"Masukkan Berat Cucian (kg) [Rp {HARGA_PER_KG:N0}/kg]: ");
@@ -503,6 +533,64 @@ namespace SistemManajemenLaundry
         {
             Console.WriteLine("\nTekan ENTER untuk kembali ke menu utama...");
             Console.ReadLine();
+        }
+
+        static void CekNama(string nama)
+        {
+            for (int i = 0; i < nama.Length; i++)
+            {
+                if (!char.IsLetter(nama[i]))
+                {
+                    if (nama[i] != ' ')
+                    {
+                        throw new FormatException("Nama tidak boleh mengandung angka atau simbol!");
+                    }
+                }
+            }
+        }
+
+        // [TAMBAHAN] Nomor HP: hanya angka, 10-13 digit, diawali 08
+        static void CekNomorHP(string hp)
+        {
+            char[] digitValid = { '0', '1', '2', '3', '4', '5', '6', '7', '8', '9' };
+
+            // Cek setiap karakter harus ada di array digit
+            for (int i = 0; i < hp.Length; i++)
+            {
+                bool adalahDigit = false;
+                for (int j = 0; j < digitValid.Length; j++)
+                {
+                    if (hp[i] == digitValid[j])
+                    {
+                        adalahDigit = true;
+                    }
+                }
+
+                if (!adalahDigit)
+                {
+                    if (char.IsLetter(hp[i]))
+                    {
+                        throw new FormatException("Nomor HP tidak boleh mengandung huruf!");
+                    }
+                    else
+                    {
+                        throw new FormatException("Nomor HP hanya boleh berisi angka (tanpa spasi atau simbol)!");
+                    }
+                }
+            }
+
+            // Cek panjang 10-13 digit, lalu cek awalan 08 (nested if)
+            if (hp.Length < 10 || hp.Length > 13)
+            {
+                throw new FormatException("Nomor HP harus 10 sampai 13 digit!");
+            }
+            else
+            {
+                if (hp[0] != '0' || hp[1] != '8')
+                {
+                    throw new FormatException("Nomor HP harus diawali dengan 08!");
+                }
+            }
         }
     }
 }
