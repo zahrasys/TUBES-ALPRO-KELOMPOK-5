@@ -182,10 +182,11 @@ namespace SistemManajemenLaundry
         // =========================================================================
         // 3. UPDATE (UBAH DATA PESANAN)
         // =========================================================================
+
         static void UpdateStatusCucian()
         {
             Console.Clear();
-            TampilkanHeader("UPDATE DATA PESANAN");
+            TampilkanHeader("UPDATE STATUS PESANAN");
 
             if (jumlahData == 0)
             {
@@ -211,41 +212,35 @@ namespace SistemManajemenLaundry
                 Console.WriteLine("\n=========================================");
                 Console.WriteLine($"DATA PESANAN SAAT INI ({nomorAntrian_0505[indeks]})");
                 Console.WriteLine("=========================================");
-                Console.WriteLine($"1. Nama Pelanggan : {namaPelanggan_0505[indeks]}");
-                Console.WriteLine($"2. Nomor HP       : {nomorHP_0505[indeks]}");
-                Console.WriteLine($"3. Berat Cucian   : {beratCucian_0505[indeks]} kg");
-                Console.WriteLine($"4. Total Biaya    : Rp {totalHarga_0505[indeks]:N0}");
+                Console.WriteLine($"Nama Pelanggan : {namaPelanggan_0505[indeks]}");
+                Console.WriteLine($"Nomor HP       : {nomorHP_0505[indeks]}");
+                Console.WriteLine($"Berat Cucian   : {beratCucian_0505[indeks]} kg");
+                Console.WriteLine($"Total Biaya    : Rp {totalHarga_0505[indeks]:N0}");
+                Console.WriteLine($"Status Saat Ini: {statusCucian_0505[indeks]}");
+                Console.WriteLine("-----------------------------------------");
+                Console.WriteLine("Ubah status menjadi:");
+                Console.WriteLine("1. Proses");
+                Console.WriteLine("2. Selesai");
+                Console.WriteLine("3. Diambil");
                 Console.WriteLine("0. Selesai Update & Kembali");
                 Console.WriteLine("-----------------------------------------");
-                int pilihEdit = InputAngkaBulat("Pilih bagian yang ingin diubah (0-4): ");
+                int pilihEdit = InputAngkaBulat("Pilih status (0-3): ");
 
                 switch (pilihEdit)
                 {
                     case 1:
-                        namaPelanggan_0505[indeks] = InputTeksWajib("Masukkan Nama Pelanggan baru: ");
-                        Console.WriteLine("\n[Sukses] Nama pelanggan berhasil diperbarui.");
+                        statusCucian_0505[indeks] = "Proses";
+                        Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Proses'.");
                         break;
 
                     case 2:
-                        nomorHP_0505[indeks] = InputTeksWajib("Masukkan Nomor HP baru: ");
-                        Console.WriteLine("\n[Sukses] Nomor HP berhasil diperbarui.");
+                        statusCucian_0505[indeks] = "Selesai";
+                        Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Selesai'.");
                         break;
 
                     case 3:
-                        double beratBaru = InputAngkaDesimal($"Masukkan Berat Cucian baru (kg) [Rp {HARGA_PER_KG:N0}/kg]: ");
-                        while (beratBaru <= 0)
-                        {
-                            Console.WriteLine("[Error] Berat cucian harus lebih dari 0 kg!");
-                            beratBaru = InputAngkaDesimal($"Masukkan Berat Cucian baru (kg) [Rp {HARGA_PER_KG:N0}/kg]: ");
-                        }
-
-                        beratCucian_0505[indeks] = beratBaru;
-                        totalHarga_0505[indeks] = HitungTotalHarga(beratBaru);
-                        Console.WriteLine("\n[Sukses] Berat cucian dan total biaya berhasil diperbarui.");
-                        break;
-
-                    case 4:
-                        Console.WriteLine($"\n[Info] Total biaya saat ini Rp {totalHarga_0505[indeks]:N0}. Total biaya dihitung otomatis dari Berat Cucian (3) x Rp {HARGA_PER_KG:N0}/kg.");
+                        statusCucian_0505[indeks] = "Diambil";
+                        Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Diambil'.");
                         break;
 
                     case 0:
@@ -254,7 +249,7 @@ namespace SistemManajemenLaundry
                         break;
 
                     default:
-                        Console.WriteLine("\n[Error] Pilihan tidak valid! Masukkan angka 0 sampai 4.");
+                        Console.WriteLine("\n[Error] Pilihan tidak valid! Masukkan angka 0 sampai 3.");
                         break;
                 }
             }
