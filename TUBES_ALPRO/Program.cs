@@ -38,37 +38,42 @@ namespace SistemManajemenLaundry
                 Console.WriteLine("0. Keluar");
                 Console.WriteLine("==========================================");
 
-                int pilihan = InputAngkaBulat("Pilih menu (0-6): ");
+                int pilihan;
+              while (true)
+              {
+                  pilihan = InputAngkaBulat("Pilih menu (0-6): ");
+                  if (pilihan >= 0 && pilihan <= 6)
+                  {
+                      break;
+                  }
+                  Console.WriteLine("[Error] Pilihan menu tidak tersedia! Masukkan angka 0 sampai 6.\n");
+              }
 
-                switch (pilihan)
-                {
-                    case 1:
-                        TambahTransaksi();
-                        break;
-                    case 2:
-                        TampilkanSemuaData();
-                        break;
-                    case 3:
-                        UpdateStatusCucian();
-                        break;
-                    case 4:
-                        HapusTransaksi();
-                        break;
-                    case 5:
-                        CariTransaksi();
-                        break;
-                    case 6:
-                        FilterStatus();
-                        break;
-                    case 0:
-                        isRunning = false;
-                        Console.WriteLine("\nTerima kasih telah menggunakan sistem ini!");
-                        break;
-                    default:
-                        Console.WriteLine("\n[Error] Pilihan menu tidak tersedia (pilih 0-6).");
-                        JedaLayar();
-                        break;
-                }
+              switch (pilihan)
+              {
+                  case 1:
+                      TambahTransaksi();
+                      break;
+                  case 2:
+                      TampilkanSemuaData();
+                      break;
+                  case 3:
+                      UpdateStatusCucian();
+                      break;
+                  case 4:
+                      HapusTransaksi();
+                      break;
+                  case 5:
+                      CariTransaksi();
+                      break;
+                  case 6:
+                      FilterStatus();
+                      break;
+                  case 0:
+                      isRunning = false;
+                      Console.WriteLine("\nTerima kasih telah menggunakan sistem ini!");
+                      break;
+              }
             }
         }
 
@@ -89,8 +94,15 @@ namespace SistemManajemenLaundry
             }
 
             // Generate nomor antrean otomatis oleh sistem
+            if (counterAntrian_0505 >= 99)
+            {
+                Console.WriteLine("[Error] Nomor antrean sudah mencapai batas maksimal (099)!");
+                JedaLayar();
+                return;
+            }
             counterAntrian_0505++;
-            string nomor = $"A-{counterAntrian_0505:D3}";
+            string nomor = $"{counterAntrian_0505:D3}";
+
             string nama = InputTeksWajib("Masukkan Nama Pelanggan: ");
             // ===== [TAMBAHAN] Validasi Nama =====
             bool namaValid = false;
@@ -174,7 +186,7 @@ namespace SistemManajemenLaundry
             {
                 CetakBarisTabel(i);
             }
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------------------------------------");
             Console.WriteLine($"Total Transaksi: {jumlahData} data");
             JedaLayar();
         }
@@ -195,7 +207,7 @@ namespace SistemManajemenLaundry
                 return;
             }
 
-            string nomor = InputTeksWajib("Masukkan nomor antrian yang akan diupdate: ").ToUpper();
+            string nomor = InputNomorAntrian("Masukkan nomor antrean yang akan diupdate: ");
             int indeks = CariIndeksByKode(nomor);
 
             // Alternative flow jika data tidak ditemukan
@@ -207,52 +219,62 @@ namespace SistemManajemenLaundry
             }
 
             bool selesaiUpdate = false;
-            while (!selesaiUpdate)
-            {
-                Console.WriteLine("\n=========================================");
-                Console.WriteLine($"DATA PESANAN SAAT INI ({nomorAntrian_0505[indeks]})");
-                Console.WriteLine("=========================================");
-                Console.WriteLine($"Nama Pelanggan : {namaPelanggan_0505[indeks]}");
-                Console.WriteLine($"Nomor HP       : {nomorHP_0505[indeks]}");
-                Console.WriteLine($"Berat Cucian   : {beratCucian_0505[indeks]} kg");
-                Console.WriteLine($"Total Biaya    : Rp {totalHarga_0505[indeks]:N0}");
-                Console.WriteLine($"Status Saat Ini: {statusCucian_0505[indeks]}");
-                Console.WriteLine("-----------------------------------------");
-                Console.WriteLine("Ubah status menjadi:");
-                Console.WriteLine("1. Proses");
-                Console.WriteLine("2. Selesai");
-                Console.WriteLine("3. Diambil");
-                Console.WriteLine("0. Selesai Update & Kembali");
-                Console.WriteLine("-----------------------------------------");
-                int pilihEdit = InputAngkaBulat("Pilih status (0-3): ");
+          string pesanError = "";
 
-                switch (pilihEdit)
-                {
-                    case 1:
-                        statusCucian_0505[indeks] = "Proses";
-                        Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Proses'.");
-                        break;
+          while (!selesaiUpdate)
+          {
+              Console.Clear();
+              TampilkanHeader("UPDATE STATUS PESANAN");
+              Console.WriteLine($"DATA PESANAN SAAT INI ({nomorAntrian_0505[indeks]})");
+              Console.WriteLine("=========================================");
+              Console.WriteLine($"Nama Pelanggan : {namaPelanggan_0505[indeks]}");
+              Console.WriteLine($"Nomor HP       : {nomorHP_0505[indeks]}");
+              Console.WriteLine($"Berat Cucian   : {beratCucian_0505[indeks]} kg");
+              Console.WriteLine($"Total Biaya    : Rp {totalHarga_0505[indeks]:N0}");
+              Console.WriteLine($"Status Saat Ini: {statusCucian_0505[indeks]}");
+              Console.WriteLine("-----------------------------------------");
+              Console.WriteLine("Ubah status menjadi:");
+              Console.WriteLine("1. Proses");
+              Console.WriteLine("2. Selesai");
+              Console.WriteLine("3. Diambil");
+              Console.WriteLine("0. Selesai Update & Kembali");
+              Console.WriteLine("-----------------------------------------");
 
-                    case 2:
-                        statusCucian_0505[indeks] = "Selesai";
-                        Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Selesai'.");
-                        break;
+              if (!string.IsNullOrEmpty(pesanError))
+              {
+                  Console.WriteLine(pesanError);
+                  pesanError = "";
+              }
 
-                    case 3:
-                        statusCucian_0505[indeks] = "Diambil";
-                        Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Diambil'.");
-                        break;
+              int pilihEdit = InputAngkaBulat("Pilih status (0-3): ");
 
-                    case 0:
-                        selesaiUpdate = true;
-                        Console.WriteLine($"\nPembaruan untuk pesanan {nomorAntrian_0505[indeks]} selesai disimpan.");
-                        break;
+              switch (pilihEdit)
+              {
+                  case 1:
+                      statusCucian_0505[indeks] = "Proses";
+                      Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Proses'.");
+                      break;
 
-                    default:
-                        Console.WriteLine("\n[Error] Pilihan tidak valid! Masukkan angka 0 sampai 3.");
-                        break;
-                }
-            }
+                  case 2:
+                      statusCucian_0505[indeks] = "Selesai";
+                      Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Selesai'.");
+                      break;
+
+                  case 3:
+                      statusCucian_0505[indeks] = "Diambil";
+                      Console.WriteLine("\n[Sukses] Status pesanan berhasil diubah menjadi 'Diambil'.");
+                      break;
+
+                  case 0:
+                      selesaiUpdate = true;
+                      Console.WriteLine($"\nPembaruan untuk pesanan {nomorAntrian_0505[indeks]} selesai disimpan.");
+                      break;
+
+                  default:
+                      pesanError = "[Error] Pilihan tidak valid! Masukkan angka 0 sampai 3.";
+                      break;
+              }
+          }
 
             JedaLayar();
         }
@@ -272,7 +294,7 @@ namespace SistemManajemenLaundry
                 return;
             }
 
-            string nomor = InputTeksWajib("Masukkan nomor antrian yang akan dihapus: ").ToUpper();
+            string nomor = InputNomorAntrian("Masukkan nomor antrean yang akan dihapus: ");
             int indeks = CariIndeksByKode(nomor);
 
             if (indeks == -1)
@@ -337,7 +359,7 @@ namespace SistemManajemenLaundry
                 return;
             }
 
-            string keyword = InputTeksWajib("Masukkan nomor antrian atau Nama Pelanggan: ").ToLower();
+            string keyword = InputNomorAntrian("Masukkan nomor antrean: ");
             bool ditemukan = false;
 
             Console.WriteLine("\nHasil Pencarian:");
@@ -346,7 +368,7 @@ namespace SistemManajemenLaundry
             // Linear Search memeriksa setiap elemen array
             for (int i = 0; i < jumlahData; i++)
             {
-                if (nomorAntrian_0505[i].ToLower().Contains(keyword) || namaPelanggan_0505[i].ToLower().Contains(keyword))
+                if (nomorAntrian_0505[i] == keyword)
                 {
                     CetakBarisTabel(i);
                     ditemukan = true;
@@ -355,9 +377,9 @@ namespace SistemManajemenLaundry
 
             if (!ditemukan)
             {
-                Console.WriteLine("|          Data tidak ditemukan untuk kata kunci tersebut.           |");
+                Console.WriteLine("|             Data tidak ditemukan untuk kata kunci tersebut.              |");
             }
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------------------------------------");
             JedaLayar();
         }
 
@@ -379,22 +401,24 @@ namespace SistemManajemenLaundry
             Console.WriteLine("Pilih kategori status yang ingin ditampilkan:");
             Console.WriteLine("1. Status 'Proses'");
             Console.WriteLine("2. Status 'Selesai'");
-            int pilihan = InputAngkaBulat("Pilihan (1/2): ");
 
+            int pilihan;
             string targetStatus = "";
-            if (pilihan == 1)
+
+            while (true)
             {
-                targetStatus = "Proses";
-            }
-            else if (pilihan == 2)
-            {
-                targetStatus = "Selesai";
-            }
-            else
-            {
-                Console.WriteLine("[Error] Pilihan filter tidak valid.");
-                JedaLayar();
-                return;
+                pilihan = InputAngkaBulat("Pilihan (1/2): ");
+                if (pilihan == 1)
+                {
+                    targetStatus = "Proses";
+                    break;
+                }
+                    else if (pilihan == 2)
+                {
+                    targetStatus = "Selesai";
+                    break;
+                }
+                Console.WriteLine("[Error] Pilihan filter tidak valid! Masukkan 1 atau 2.\n");
             }
 
             Console.WriteLine($"\nMenampilkan Transaksi dengan Status: {targetStatus.ToUpper()}");
@@ -412,9 +436,9 @@ namespace SistemManajemenLaundry
 
             if (jumlahTampil == 0)
             {
-                Console.WriteLine($"|        Tidak ada transaksi dengan status '{targetStatus}'.               |");
+                Console.WriteLine($"|               Tidak ada transaksi dengan status '{targetStatus}'.               |");
             }
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------------------------------------");
             Console.WriteLine($"Ditemukan: {jumlahTampil} transaksi");
             JedaLayar();
         }
@@ -461,6 +485,32 @@ namespace SistemManajemenLaundry
                 catch (OverflowException)
                 {
                     Console.WriteLine("[Error Input] Angka terlalu besar atau terlalu kecil!\n");
+                }
+            }
+        }
+
+        //validasi no antrean 001-099
+        static string InputNomorAntrian(string prompt)
+        {
+            while (true)
+            {
+                string raw = InputTeksWajib(prompt);
+                try
+                {
+                    int angka = int.Parse(raw);
+                    if (angka < 1 || angka > 99)
+                    {
+                        throw new ArgumentOutOfRangeException();
+                    }
+                    return $"{angka:D3}";
+                }
+                catch (FormatException)
+                {
+                    Console.WriteLine("[Error Input] Nomor antrean harus berupa angka (001-099)!\n");
+                }
+                catch (ArgumentOutOfRangeException)
+                {
+                    Console.WriteLine("[Error Input] Nomor antrean harus dalam rentang 001 sampai 099!\n");
                 }
             }
         }
@@ -514,14 +564,14 @@ namespace SistemManajemenLaundry
 
         static void CetakHeaderTabel()
         {
-            Console.WriteLine("----------------------------------------------------------------------");
-            Console.WriteLine("| Kode    | Nama Pelanggan       | Berat   | Total Harga   | Status  |");
-            Console.WriteLine("----------------------------------------------------------------------");
+            Console.WriteLine("--------------------------------------------------------------------------------");
+            Console.WriteLine("| No Antrean    | Nama Pelanggan       | Berat   | Total Harga   | Status  |");
+            Console.WriteLine("--------------------------------------------------------------------------------");
         }
 
         static void CetakBarisTabel(int i)
         {
-            Console.WriteLine($"|  {nomorAntrian_0505[i],-7} | {namaPelanggan_0505[i],-20} | {beratCucian_0505[i],4:0.0} kg | Rp {totalHarga_0505[i],10:N0} | {statusCucian_0505[i],-7} |");
+            Console.WriteLine($"| {nomorAntrian_0505[i],-13} | {namaPelanggan_0505[i],-20} | {beratCucian_0505[i],4:0.0} kg | Rp {totalHarga_0505[i],10:N0} | {statusCucian_0505[i],-7} |");
         }
 
         static void JedaLayar()
